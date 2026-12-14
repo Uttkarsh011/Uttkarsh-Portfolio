@@ -7,6 +7,7 @@ import ProjectCaseStudy from './pages/ProjectCaseStudy';
 import SectionPage from './pages/SectionPage';
 import About from './sections/About';
 import Projects from './sections/Projects';
+import Resume from './sections/Resume';
 import Skills from './sections/Skills';
 
 const SUB_ROUTES = NAV_ITEMS.filter(
@@ -14,7 +15,8 @@ const SUB_ROUTES = NAV_ITEMS.filter(
     item.path !== '/' &&
     item.path !== '/about' &&
     item.path !== '/skills' &&
-    item.path !== '/projects'
+    item.path !== '/projects' &&
+    item.path !== '/resume'
 );
 
 /**
@@ -31,6 +33,7 @@ export default function App() {
             <Route path="/skills" element={<Skills headingAs="h1" />} />
             <Route path="/projects" element={<Projects headingAs="h1" />} />
             <Route path="/projects/:slug" element={<ProjectCaseStudy />} />
+            <Route path="/resume" element={<Resume headingAs="h1" />} />
             {SUB_ROUTES.map((item) => (
               <Route
                 key={item.id}

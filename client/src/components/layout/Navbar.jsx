@@ -21,11 +21,32 @@ export default function Navbar() {
   const menuButtonRef = useRef(null);
 
   const isHomeRoute = pathname === '/';
-  const sectionIds = useMemo(() => NAV_ITEMS.map((item) => item.id), []);
+  const sectionIds = useMemo(
+    () => [
+      'home',
+      'about',
+      'skills',
+      'projects',
+      'education',
+      'certifications',
+      'learning',
+      'progress',
+      'resume',
+      'contact',
+    ],
+    []
+  );
   const [spyActiveId, setSpyActiveId] = useScrollSpy(sectionIds, isHomeRoute);
 
   const activeNavId = useMemo(() => {
     if (isHomeRoute) {
+      if (
+        spyActiveId === 'education' ||
+        spyActiveId === 'certifications' ||
+        spyActiveId === 'learning'
+      ) {
+        return 'projects';
+      }
       return spyActiveId;
     }
     const matched = NAV_ITEMS.find((item) =>
@@ -164,7 +185,14 @@ export default function Navbar() {
           {/* Desktop Resume Shortcut + Mobile Menu Trigger */}
           <div className="flex items-center gap-2.5">
             <div className="hidden sm:block">
-              <PrimaryButton to="/resume" size="sm" icon={FileText}>
+              <PrimaryButton
+                href="/#resume"
+                size="sm"
+                icon={FileText}
+                onClick={(event) =>
+                  handleNavClick(event, { id: 'resume', label: 'Resume', path: '/resume' })
+                }
+              >
                 Resume
               </PrimaryButton>
             </div>
@@ -243,11 +271,13 @@ export default function Navbar() {
 
                 <div className="mt-4 border-t border-[var(--color-border-subtle)] pt-4 sm:hidden">
                   <PrimaryButton
-                    to="/resume"
+                    href="/#resume"
                     size="md"
                     icon={FileText}
                     className="w-full"
-                    onClick={() => setMobileOpen(false)}
+                    onClick={(event) =>
+                      handleNavClick(event, { id: 'resume', label: 'Resume', path: '/resume' })
+                    }
                   >
                     Open Resume
                   </PrimaryButton>

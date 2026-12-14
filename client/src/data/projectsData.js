@@ -1,55 +1,56 @@
 /**
  * Single editable source of truth for portfolio projects (later replaced by database data in Phase 8).
  *
- * How to add a real project later:
- * 1. Keep `id`, `slug` (URL-safe, e.g. "smart-rag-assistant"), and `order` unique.
- * 2. Fill in `title`, `shortDescription`, `technologies` (array of strings), and `status`.
- * 3. Add `previewImage` (local asset path or image URL), `githubUrl`, and `liveUrl` when available,
- *    or leave them `null` if not ready yet.
+ * How to add or update a real project:
+ * 1. Keep `id`, `slug` (URL-safe, e.g. "agentic-rag"), and `order` unique.
+ * 2. Fill in `title`, `status` (e.g. "On GitHub"), and `githubUrl` / `liveUrl` when available,
+ *    or leave empty fields as `null` / `[]` until verified details are ready.
+ * 3. Add verified `shortDescription`, `technologies` (array of strings), and `previewImage`
+ *    (local asset path or image URL) when ready.
  * 4. Populate `caseStudy` fields (`overview`, `problem`, `approach`, `features`, `technologies`,
  *    `challenges`, `outcome`, `links`) only with verified project details.
- * 5. Set `published: true` to show the project, or `false` to hide it.
+ * 5. Set `published: true` to show the project, or `false` to keep a placeholder hidden.
  */
 export const projectsData = Object.freeze([
   {
-    id: 'project-01',
-    slug: 'project-01',
+    id: 'agentic-rag',
+    slug: 'agentic-rag',
     order: 1,
-    title: 'PROJECT 01',
+    title: 'Agentic RAG',
     shortDescription: null,
     previewImage: null,
     technologies: [],
-    githubUrl: null,
+    githubUrl: 'https://github.com/Uttkarsh011/agentic-rag',
     liveUrl: null,
-    status: 'Coming soon',
+    status: 'On GitHub',
     published: true,
     caseStudy: null,
   },
   {
-    id: 'project-02',
-    slug: 'project-02',
+    id: 'plant-disease-detection',
+    slug: 'plant-disease-detection',
     order: 2,
-    title: 'PROJECT 02',
+    title: 'Plant Disease Detection',
     shortDescription: null,
     previewImage: null,
     technologies: [],
-    githubUrl: null,
+    githubUrl: 'https://github.com/Uttkarsh011/plant-disease-detection',
     liveUrl: null,
-    status: 'Coming soon',
+    status: 'On GitHub',
     published: true,
     caseStudy: null,
   },
   {
-    id: 'project-03',
-    slug: 'project-03',
+    id: 'brain-tumor-detection',
+    slug: 'brain-tumor-detection',
     order: 3,
-    title: 'PROJECT 03',
+    title: 'Brain Tumor Detection',
     shortDescription: null,
     previewImage: null,
     technologies: [],
-    githubUrl: null,
+    githubUrl: 'https://github.com/Uttkarsh011/brain-tumor-detection',
     liveUrl: null,
-    status: 'Coming soon',
+    status: 'On GitHub',
     published: true,
     caseStudy: null,
   },
@@ -64,7 +65,7 @@ export const projectsData = Object.freeze([
     githubUrl: null,
     liveUrl: null,
     status: 'Coming soon',
-    published: true,
+    published: false,
     caseStudy: null,
   },
   {
@@ -78,7 +79,7 @@ export const projectsData = Object.freeze([
     githubUrl: null,
     liveUrl: null,
     status: 'Coming soon',
-    published: true,
+    published: false,
     caseStudy: null,
   },
   {
@@ -92,7 +93,7 @@ export const projectsData = Object.freeze([
     githubUrl: null,
     liveUrl: null,
     status: 'Coming soon',
-    published: true,
+    published: false,
     caseStudy: null,
   },
 ]);
