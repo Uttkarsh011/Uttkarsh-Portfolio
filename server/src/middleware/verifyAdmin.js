@@ -1,10 +1,8 @@
 import { createUserSupabaseClient, supabase } from '../config/supabase.js';
 
 /**
- * Middleware skeleton reserved for Phase 9 admin write routes.
- * NOT attached to any route in Phase 8.
- *
- * Validates a Supabase Auth Bearer token and checks `public.is_admin()`.
+ * Middleware validating a Supabase Auth Bearer token and confirming `public.is_admin()`.
+ * Attaches `req.user` and a per-request RLS-scoped `req.supabase` client.
  */
 export async function verifyAdmin(req, res, next) {
   try {
@@ -46,7 +44,11 @@ export async function verifyAdmin(req, res, next) {
       });
     }
 
-    req.user = user;
+    req.user = {
+      id: user.id,
+      email: user.email || '',
+    };
+    req.supabase = userClient;
     return next();
   } catch (error) {
     return next(error);

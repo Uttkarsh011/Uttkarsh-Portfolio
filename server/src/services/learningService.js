@@ -1,25 +1,42 @@
 import { supabase } from '../config/supabase.js';
 import { createHttpError } from '../utils/httpError.js';
 
+function getLatestTimestamp(timestamps) {
+  let latestMs = NaN;
+  let latestIso = null;
+
+  for (const ts of timestamps) {
+    if (typeof ts !== 'string' || !ts) continue;
+    const ms = Date.parse(ts);
+    if (!Number.isNaN(ms) && (Number.isNaN(latestMs) || ms > latestMs)) {
+      latestMs = ms;
+      latestIso = ts;
+    }
+  }
+
+  return latestIso;
+}
+
 /**
  * Fetches published Learning Journey sections grouped by category,
- * keeping `lastUpdated` as `null` when no entries exist.
+ * deriving `lastUpdated` automatically from row `updated_at` timestamps
+ * and keeping it `null` when no entries exist.
  */
-export async function getLearningJourney() {
+export async function getLearningJourney(client = supabase) {
   const [milestonesRes, recordsRes, settingRes] = await Promise.all([
-    supabase
+    client
       .from('milestones')
-      .select('id, slug, title, milestone_date, category, description, sort_order')
+      .select('id, slug, title, milestone_date, category, description, sort_order, updated_at')
       .eq('published', true)
       .order('sort_order', { ascending: true }),
-    supabase
+    client
       .from('learning_records')
       .select(
-        'id, slug, kind, title, category, provider, topic, area, focus, summary, description, started_at, record_date, credential_url, reference_url, sort_order'
+        'id, slug, kind, title, category, provider, topic, area, focus, summary, description, started_at, record_date, credential_url, reference_url, sort_order, updated_at'
       )
       .eq('published', true)
       .order('sort_order', { ascending: true }),
-    supabase
+    client
       .from('site_settings')
       .select('value')
       .eq('key', 'learning_last_updated')
@@ -30,14 +47,18 @@ export async function getLearningJourney() {
     throw createHttpError(502, 'Failed to fetch learning journey');
   }
 
-  const milestones = (milestonesRes.data || []).map((row) => ({
-    id: row.id,
-    slug: row.slug,
-    title: row.title,
-    date: row.milestone_date,
-    category: row.category,
-    description: row.description,
-  }));
+  const timestamps = [];
+  const milestones = (milestonesRes.data || []).map((row) => {
+    if (row.updated_at) timestamps.push(row.updated_at);
+    return {
+      id: row.id,
+      slug: row.slug,
+      title: row.title,
+      date: row.milestone_date,
+      category: row.category,
+      description: row.description,
+    };
+  });
 
   const currentlyLearning = [];
   const completedCourses = [];
@@ -45,6 +66,8 @@ export async function getLearningJourney() {
   const goals = [];
 
   for (const row of recordsRes.data || []) {
+    if (row.updated_at) timestamps.push(row.updated_at);
+
     if (row.kind === 'currently_learning') {
       currentlyLearning.push({
         id: row.id,
@@ -92,7 +115,8 @@ export async function getLearningJourney() {
     records.length > 0 ||
     goals.length > 0;
 
-  const rawLastUpdated = settingRes.data?.value?.lastUpdated ?? null;
+  const latestFromRows = getLatestTimestamp(timestamps);
+  const rawSettingDate = settingRes.data?.value?.lastUpdated ?? null;
 
   return {
     currentlyLearning,
@@ -100,6 +124,6 @@ export async function getLearningJourney() {
     completedCourses,
     records,
     goals,
-    lastUpdated: hasEntries ? rawLastUpdated : null,
+    lastUpdated: hasEntries ? latestFromRows || rawSettingDate : null,
   };
 }

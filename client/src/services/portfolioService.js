@@ -143,3 +143,10 @@ export async function getSiteSettings(options) {
   const data = await fetchData('/site-settings', options);
   return Array.isArray(data) ? data : [];
 }
+
+/**
+ * Fetches server-cached public GitHub stats (repositories, languages, recent activity).
+ */
+export function getGithubProgress(options) {
+  return fetchData('/github', options);
+}

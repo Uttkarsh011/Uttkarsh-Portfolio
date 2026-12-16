@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
 
-dotenv.config();
+dotenv.config({ quiet: true });
 
 const parsedPort = Number.parseInt(process.env.PORT ?? '5000', 10);
 
@@ -39,4 +39,5 @@ export const env = Object.freeze({
   clientOrigins: parseAllowedOrigins(process.env.CLIENT_ORIGIN),
   supabaseUrl,
   supabasePublishableKey,
+  githubUsername: process.env.GITHUB_USERNAME?.trim() || '',
 });

@@ -18,17 +18,18 @@ function mapProjectRow(row) {
     status: row.status,
     published: true,
     caseStudy: row.case_study,
+    updatedAt: row.updated_at || null,
   };
 }
 
 /**
  * Fetches published projects ordered by `sort_order`.
  */
-export async function getPublishedProjects() {
-  const { data, error } = await supabase
+export async function getPublishedProjects(client = supabase) {
+  const { data, error } = await client
     .from('projects')
     .select(
-      'id, slug, sort_order, title, short_description, preview_image_url, technologies, github_url, live_url, status, case_study'
+      'id, slug, sort_order, title, short_description, preview_image_url, technologies, github_url, live_url, status, case_study, updated_at'
     )
     .eq('published', true)
     .order('sort_order', { ascending: true });
@@ -43,7 +44,7 @@ export async function getPublishedProjects() {
 /**
  * Validates a slug and fetches a single published project with its published gallery images.
  */
-export async function getPublishedProjectBySlug(rawSlug) {
+export async function getPublishedProjectBySlug(rawSlug, client = supabase) {
   if (
     typeof rawSlug !== 'string' ||
     rawSlug.length > MAX_SLUG_LENGTH ||
@@ -52,10 +53,10 @@ export async function getPublishedProjectBySlug(rawSlug) {
     throw createHttpError(400, 'Invalid project slug');
   }
 
-  const { data: projectRow, error: projectError } = await supabase
+  const { data: projectRow, error: projectError } = await client
     .from('projects')
     .select(
-      'id, slug, sort_order, title, short_description, preview_image_url, technologies, github_url, live_url, status, case_study'
+      'id, slug, sort_order, title, short_description, preview_image_url, technologies, github_url, live_url, status, case_study, updated_at'
     )
     .eq('slug', rawSlug)
     .eq('published', true)
@@ -69,7 +70,7 @@ export async function getPublishedProjectBySlug(rawSlug) {
     throw createHttpError(404, 'Project not found');
   }
 
-  const { data: imageRows, error: imagesError } = await supabase
+  const { data: imageRows, error: imagesError } = await client
     .from('project_images')
     .select('id, image_url, alt_text, sort_order')
     .eq('project_id', projectRow.id)

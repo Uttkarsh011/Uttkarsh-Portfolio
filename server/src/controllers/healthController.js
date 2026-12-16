@@ -6,6 +6,7 @@ import { getHealthStatus } from '../services/healthService.js';
 export function getHealth(_req, res, next) {
   try {
     const payload = getHealthStatus();
+    res.set('Cache-Control', 'no-store');
     res.status(200).json(payload);
   } catch (error) {
     next(error);

@@ -8,6 +8,7 @@ function createGetHandler(fetcher) {
   return async (req, res, next) => {
     try {
       const data = await fetcher(req);
+      res.set('Cache-Control', 'public, max-age=60, s-maxage=300');
       res.status(200).json({ success: true, data });
     } catch (error) {
       next(error);
