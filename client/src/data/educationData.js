@@ -1,7 +1,8 @@
 import { profileData } from './profileData';
 
 /**
- * Single editable source of truth for education entries (later replaced by database data in Phase 8).
+ * Live portfolio data now comes from the database through the Express API.
+ * This file is kept as the seed source and schema reference.
  *
  * How to add or update an education entry later:
  * 1. Keep `id` unique.

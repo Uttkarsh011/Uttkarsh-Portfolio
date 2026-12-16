@@ -1,3 +1,5 @@
+// Live portfolio data now comes from the database through the Express API.
+// This file is kept as the seed source and schema reference.
 export const profileData = Object.freeze({
   name: 'Uttkarsh Bhandari',
   firstName: 'Uttkarsh',

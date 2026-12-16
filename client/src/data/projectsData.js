@@ -1,7 +1,8 @@
 /**
- * Single editable source of truth for portfolio projects (later replaced by database data in Phase 8).
+ * Live portfolio data now comes from the database through the Express API.
+ * This file is kept as the seed source and schema reference (Phase 8).
  *
- * How to add or update a real project:
+ * How to add or update a real project in seed/reference format:
  * 1. Keep `id`, `slug` (URL-safe, e.g. "agentic-rag"), and `order` unique.
  * 2. Fill in `title`, `status` (e.g. "On GitHub"), and `githubUrl` / `liveUrl` when available,
  *    or leave empty fields as `null` / `[]` until verified details are ready.

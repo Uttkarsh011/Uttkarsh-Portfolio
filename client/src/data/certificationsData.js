@@ -1,6 +1,6 @@
 /**
- * Single editable source of truth for certifications and achievements
- * (later replaced by database data in Phase 8).
+ * Live portfolio data now comes from the database through the Express API.
+ * This file is kept as the seed source and schema reference.
  *
  * How to add real entries later:
  * Push verified objects into `certifications` or `achievements` using this shape:

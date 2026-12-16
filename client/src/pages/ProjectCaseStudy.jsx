@@ -6,8 +6,10 @@ import PageContainer from '../components/common/PageContainer';
 import PrimaryButton from '../components/common/PrimaryButton';
 import { ProjectPreviewFrame } from '../components/common/ProjectCard';
 import SecondaryButton from '../components/common/SecondaryButton';
+import { SectionErrorCard, SectionLoadingSkeleton } from '../components/common/SectionStatus';
 import { GitHubIcon } from '../components/common/SocialIcons';
-import { getPublishedProjects, projectsData } from '../data/projectsData';
+import { usePortfolioData } from '../hooks/usePortfolioData';
+import { getProject, getProjects } from '../services/portfolioService';
 
 function hasText(value) {
   return typeof value === 'string' && value.trim().length > 0;
@@ -27,16 +29,74 @@ function normalizeLinks(links) {
 }
 
 /**
- * Dynamic project case-study route (/projects/:slug).
- * Shows placeholder state when caseStudy is empty, or renders populated sections only.
+ * Dynamic project case-study route (/projects/:slug) backed by the Express API.
+ * Distinguishes 404 not-found responses from transient API errors.
  */
-export default function ProjectCaseStudy({ items = projectsData }) {
+export default function ProjectCaseStudy({ items }) {
   const { slug } = useParams();
-  const publishedProjects = getPublishedProjects(items);
-  const currentIndex = publishedProjects.findIndex((item) => item.slug === slug);
-  const project = currentIndex >= 0 ? publishedProjects[currentIndex] : null;
+  const hasOverride = Array.isArray(items);
 
-  if (!project) {
+  const {
+    data: apiProject,
+    loading,
+    error,
+    retry,
+  } = usePortfolioData(() => getProject(slug), {
+    key: `project:${slug || ''}`,
+    enabled: !hasOverride && Boolean(slug),
+  });
+
+  const { data: apiProjectsList } = usePortfolioData(getProjects, {
+    key: 'projects',
+    enabled: !hasOverride,
+  });
+
+  const publishedProjects = hasOverride
+    ? items.filter((item) => item && item.published === true)
+    : Array.isArray(apiProjectsList)
+      ? apiProjectsList
+      : [];
+
+  const overrideIndex = hasOverride
+    ? publishedProjects.findIndex((item) => item.slug === slug)
+    : -1;
+  const project = hasOverride
+    ? overrideIndex >= 0
+      ? publishedProjects[overrideIndex]
+      : null
+    : apiProject;
+
+  if (!hasOverride && loading) {
+    return (
+      <section aria-label="Loading project case study" className="py-12 sm:py-16">
+        <PageContainer size="narrow">
+          <SectionLoadingSkeleton label="Loading project case study" rows={5} minHeightClass="min-h-[320px]" />
+        </PageContainer>
+      </section>
+    );
+  }
+
+  const isNotFoundError = error?.status === 404 || error?.status === 400;
+
+  if (!hasOverride && error && !isNotFoundError) {
+    return (
+      <section aria-label="Project load error" className="py-16 sm:py-24">
+        <PageContainer size="narrow">
+          <div className="space-y-5">
+            <SecondaryButton to="/#projects" size="sm" icon={ArrowLeft} iconPosition="left">
+              Back to Projects
+            </SecondaryButton>
+            <SectionErrorCard
+              message={error.message || 'Unable to load this project case study right now.'}
+              onRetry={retry}
+            />
+          </div>
+        </PageContainer>
+      </section>
+    );
+  }
+
+  if (!project || isNotFoundError) {
     return (
       <section aria-labelledby="not-found-heading" className="py-16 sm:py-24">
         <PageContainer size="narrow">
@@ -71,17 +131,21 @@ export default function ProjectCaseStudy({ items = projectsData }) {
     );
   }
 
+  const currentIndex = publishedProjects.findIndex((item) => item.slug === project.slug);
   const prevProject = currentIndex > 0 ? publishedProjects[currentIndex - 1] : null;
   const nextProject =
-    currentIndex < publishedProjects.length - 1 ? publishedProjects[currentIndex + 1] : null;
+    currentIndex >= 0 && currentIndex < publishedProjects.length - 1
+      ? publishedProjects[currentIndex + 1]
+      : null;
 
   const cs = project.caseStudy || {};
   const features = Array.isArray(cs.features) ? cs.features.filter(hasText) : [];
-  const technologies = Array.isArray(cs.technologies) && cs.technologies.length > 0
-    ? cs.technologies.filter(hasText)
-    : Array.isArray(project.technologies)
-      ? project.technologies.filter(hasText)
-      : [];
+  const technologies =
+    Array.isArray(cs.technologies) && cs.technologies.length > 0
+      ? cs.technologies.filter(hasText)
+      : Array.isArray(project.technologies)
+        ? project.technologies.filter(hasText)
+        : [];
   const extraLinks = normalizeLinks(cs.links);
 
   const textSections = [

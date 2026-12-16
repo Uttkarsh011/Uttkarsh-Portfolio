@@ -1,6 +1,6 @@
 /**
- * Single editable source of truth for the Learning Journey section
- * (later replaced by database data in Phase 8).
+ * Live portfolio data now comes from the database through the Express API.
+ * This file is kept as the seed source and schema reference.
  *
  * How to add real entries later:
  * - currentlyLearning: [{ id, title, category, focus, startedAt, published }]

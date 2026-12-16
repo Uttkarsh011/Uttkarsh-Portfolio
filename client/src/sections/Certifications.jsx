@@ -3,13 +3,10 @@ import { Award, ExternalLink, Trophy } from 'lucide-react';
 import GlassCard from '../components/common/GlassCard';
 import SecondaryButton from '../components/common/SecondaryButton';
 import SectionHeading from '../components/common/SectionHeading';
+import { SectionErrorCard, SectionLoadingSkeleton } from '../components/common/SectionStatus';
 import SectionWrapper from '../components/common/SectionWrapper';
-import {
-  achievements as defaultAchievements,
-  certifications as defaultCertifications,
-  getPublishedAchievements,
-  getPublishedCertifications,
-} from '../data/certificationsData';
+import { usePortfolioData } from '../hooks/usePortfolioData';
+import { getAchievements, getCertifications } from '../services/portfolioService';
 
 const cardEntrance = {
   hidden: { opacity: 0, y: 14 },
@@ -85,7 +82,7 @@ function CredentialCard({ item, index }) {
   );
 }
 
-function CredentialGroup({ title, icon: Icon, items, emptyMessage }) {
+function CredentialGroup({ title, icon: Icon, items, emptyMessage, loading, error, onRetry }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2.5 text-[var(--color-accent)]">
@@ -95,7 +92,14 @@ function CredentialGroup({ title, icon: Icon, items, emptyMessage }) {
         </h3>
       </div>
 
-      {items.length === 0 ? (
+      {loading ? (
+        <SectionLoadingSkeleton label={`Loading ${title.toLowerCase()}`} rows={2} />
+      ) : error ? (
+        <SectionErrorCard
+          message={error.message || `Unable to load ${title.toLowerCase()} right now.`}
+          onRetry={onRetry}
+        />
+      ) : items.length === 0 ? (
         <GlassCard hoverable={false} className="flex items-center gap-3 py-5">
           <span
             aria-hidden="true"
@@ -117,15 +121,38 @@ function CredentialGroup({ title, icon: Icon, items, emptyMessage }) {
 }
 
 /**
- * Certifications and Achievements section (#certifications).
+ * Certifications and Achievements section (#certifications) backed by Express API.
  */
 export default function Certifications({
   headingAs = 'h2',
-  certifications = defaultCertifications,
-  achievements = defaultAchievements,
+  certifications: certificationsOverride,
+  achievements: achievementsOverride,
 }) {
-  const publishedCertifications = getPublishedCertifications(certifications);
-  const publishedAchievements = getPublishedAchievements(achievements);
+  const hasCertOverride = Array.isArray(certificationsOverride);
+  const hasAchOverride = Array.isArray(achievementsOverride);
+
+  const {
+    data: certsData,
+    loading: certsLoading,
+    error: certsError,
+    retry: retryCerts,
+  } = usePortfolioData(getCertifications, {
+    key: 'certifications',
+    enabled: !hasCertOverride,
+  });
+
+  const {
+    data: achsData,
+    loading: achsLoading,
+    error: achsError,
+    retry: retryAchs,
+  } = usePortfolioData(getAchievements, {
+    key: 'achievements',
+    enabled: !hasAchOverride,
+  });
+
+  const publishedCertifications = hasCertOverride ? certificationsOverride : certsData || [];
+  const publishedAchievements = hasAchOverride ? achievementsOverride : achsData || [];
 
   return (
     <SectionWrapper
@@ -148,6 +175,9 @@ export default function Certifications({
             icon={Award}
             items={publishedCertifications}
             emptyMessage="No certifications added yet."
+            loading={!hasCertOverride && certsLoading}
+            error={!hasCertOverride ? certsError : null}
+            onRetry={retryCerts}
           />
 
           <CredentialGroup
@@ -155,6 +185,9 @@ export default function Certifications({
             icon={Trophy}
             items={publishedAchievements}
             emptyMessage="No achievements added yet."
+            loading={!hasAchOverride && achsLoading}
+            error={!hasAchOverride ? achsError : null}
+            onRetry={retryAchs}
           />
         </div>
       </div>

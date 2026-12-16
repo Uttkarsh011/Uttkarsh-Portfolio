@@ -5,7 +5,8 @@ import { getPublishedProjects } from './projectsData';
 import { SKILL_CATEGORIES, SKILLS_DATA } from './skillsData';
 
 /**
- * Single editable source of truth for the Web Resume and ATS PDF (later moved to database in Phase 8).
+ * Live portfolio data now comes from the database through the Express API.
+ * This file is kept as the seed source and schema reference.
  *
  * Experience remains empty until verified entries are added.
  * Education, certifications, achievements, and projects are imported from their
